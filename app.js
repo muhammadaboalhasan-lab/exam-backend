@@ -1,6 +1,9 @@
 const cors = require("cors");
 const express = require("express");
 const ai = require("ai");
+const movieRouter = require("./Routers/movieRouter");
+const globalErrorHandler = require("./Controllers/globalErrorHandler");
+const AppError = require("./utils/AppError");
 
 //Initialization the Express Server
 const app = express();
@@ -8,9 +11,15 @@ const app = express();
 //Middleware Hooks
 app.use(cors());
 app.use(express.json());
+app.set("query parser", "extended");
 
-app.get("/", (req, res, next) => {
-  res.status(200).json({ replay: "Good afternoon" });
+//Routes
+app.use("/movies", movieRouter);
+
+app.all("*all", (req, res, next) => {
+  next(new AppError(`Can't find ${req.originalUrl} on this server!`, 404));
 });
+
+app.use(globalErrorHandler);
 
 module.exports = app;

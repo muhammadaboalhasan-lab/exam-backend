@@ -6,6 +6,11 @@ const app = require("./app");
 dotenv.config({ path: "./config.env" });
 
 //Uncating Misstyping Error
+process.on("uncaughtException", (err) => {
+  console.log("Uncaught Exception! 💥 Shutting down...");
+  console.log(err.name, err.message);
+  process.exit(1);
+});
 
 //Initialization the connection
 const DB = process.env.DATABASE.replace(
@@ -24,3 +29,10 @@ const server = app.listen(process.env.PORT, () => {
 });
 
 //Uncating Promise Error
+process.on("unhandledRejection", (err) => {
+  console.log("Unhandled Rejection! 💥 Shutting down...");
+  console.log(err.name, err.message);
+  server.close(() => {
+    process.exit(1);
+  });
+});
